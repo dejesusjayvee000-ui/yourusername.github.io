@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JByte | Elite PC Components & Builds</title>
+    <style>
+        /* --- 1. DESIGN SYSTEM & THEME (DARK GAMING AESTHETIC) --- */
+        :root {
+            --bg: #090a0f;
+            --surface: #12141c;
+            --surface-accent: #1a1d29;
+            --primary: #00ff66; /* Neon Cyber Green */
+            --secondary: #ff0055; /* Cyber Pink */
+            --text-main: #f1f5f9;
+            --text-muted: #64748b;
+            --glow: rgba(0, 255, 102, 0.2);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, sans-serif;
+            user-select: none;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text-main);
+            overflow-x: hidden;
+            background-image: linear-gradient(rgba(0,0,0,0.8) 0%, rgba(9,10,15,0.9) 100%), 
+                              radial-gradient(circle at 80% 20%, rgba(255,0,85,0.15), transparent 40%);
+            min-height: 100vh;
+        }
+
+        /* Scrollbar styling */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: var(--bg); }
+        ::-webkit-scrollbar-thumb { background: var(--surface-accent); border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--primary); }
+
+        /* --- 2. LAYOUT COMPONENTS --- */
+        header {
+            background-color: rgba(18, 20, 28, 0.8);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            padding: 1rem 5%;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 800;
+            letter-spacing: 2px;
+            color: var(--text-main);
+            text-decoration: none;
+        }
+        .logo span { color: var(--primary); text-shadow: 0 0 10px var(--glow); }
+
+        nav { display: flex; gap: 2rem; }
+        nav a {
+            color: var(--text-main);
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.95rem;
+            transition: color 0.2s;
+            cursor: pointer;
+        }
+        nav a:hover, nav a.active { color: var(--primary); }
+
+        .auth-actions { display: flex; gap: 1rem; align-items: center; }
+        
+        .btn {
+            padding: 0.6rem 1.2rem;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            border: none;
+        }
+        .btn-primary {
+            background: var(--primary);
+            color: #000;
+            box-shadow: 0 0 15px var(--glow);
+        }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 0 25px var(--primary); }
+        .btn-outline {
+            background: transparent;
+            color: var(--text-main);
+            border: 1px solid var(--text-muted);
+        }
+        .btn-outline:hover { border-color: var(--secondary); color: var(--secondary); }
+
+        .container { max-width: 1300px; margin: 2rem auto; padding: 0 2rem; }
+
+        /* View Switching Logic */
+        .view-section { display: none; }
+        .view-section.active-view { display: block; }
+
+        /* --- 3. PAGE SPECIFIC STYLES --- */
+        /* Home/Guide Page */
+        .hero-banner {
+            background: linear-gradient(45deg, var(--surface), #1e112a);
+            border: 1px solid rgba(255,255,255,0.05);
+            border-radius: 16px;
+            padding: 3rem;
+            text-align: center;
+            margin-bottom: 3rem;
+            position: relative;
+            overflow: hidden;
+        }
+        .hero-banner h2 { font-size: 2.5rem; margin-bottom: 1rem; }
+        .hero-banner span { color: var(--secondary); }
+
+        .guide-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem; }
+        .guide-card {
+            background: var(--surface);
+            border: 1px solid rgba(255,255,255,0.03);
+            border-radius: 12px;
+            padding: 2rem;
+            transition: border-color 0.3s;
+        }
+        .guide-card:hover { border-color: var(--primary); }
+        .guide-card h3 { color: var(--primary); margin-bottom: 1rem; }
+        .guide-card ol { padding-left: 1.2rem; color: #94a3b8; }
+        .guide-card li { margin-bottom: 0.5rem; }
+
+        /* Shop Page & Component Filter */
+        .shop-controls { display: flex; gap: 1rem; margin-bottom: 2rem; overflow-x: auto; padding-bottom: 0.5rem; }
+        .filter-btn {
+            background: var(--surface);
+            color: var(--text-main);
+            border: 1px solid var(--surface-accent);
+            padding: 0.5rem 1.5rem;
+            border-radius: 20px;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .filter-btn.active { background: var(--primary); color: #000; border-color: var(--primary); font-weight: bold;}
+
+        .products-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 2rem; }
+        .product-card {
+            background: var(--surface);
+            border-radius: 14px;
+            border: 1px solid rgba(255,255,255,0.05);
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+        }
+        .product-tag {
+            position: absolute; top: 10px; right: 10px;
+            background: rgba(255,0,85,0.2); border: 1px solid var(--secondary);
+            color: var(--secondary); font-size: 0.75rem; padding: 2px 8px; border-radius: 4px;
+        }
+        .product-title { font-size: 1.25rem; font-weight: 700; margin-bottom: 0.5rem; color: #fff;}
+        .specs-list { margin: 1rem 0; font-size: 0.85rem; color: #94a3b8; background: var(--bg); padding: 0.8rem; border-radius: 8px;}
+        .perf-badge {
+            background: rgba(0, 255, 102, 0.1);
+            border-left: 3px solid var(--primary);
+            padding: 0.5rem; margin-bottom: 1rem; font-size: 0.85rem; color: #e2e8f0;
+        }
+        .price-row { display: flex; justify-content: space-between; align-items: center; margin-top: auto;}
+        .price { font-size: 1.4rem; font-weight: 800; color: #fff; }
+
+        /* Cart & Checkout Page Styling */
+        .cart-layout { display: grid; grid-template-columns: 2fr 1fr; gap: 2rem; }
+        .cart-items-container { background: var(--surface); border-radius: 12px; padding: 1.5rem; }
+        .cart-item {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 1rem 0; border-bottom: 1px solid var(--surface-accent);
+        }
+        .summary-panel { background: var(--surface-accent); border-radius: 12px; padding: 1.5rem; height: fit-content;}
+        .summary-row { display: flex; justify-content: space-between; margin-bottom: 1rem; }
+
+        /* Checkout Form inputs */
+        .form-group { margin-bottom: 1.2rem; }
+        .form-group label { display: block; margin-bottom: 0.4rem; font-size: 0.9rem; color: #94a3b8;}
+        .form-group input, .form-group select {
+            width: 100%; padding: 0.8rem; background: var(--bg); border: 1px solid var(--surface-accent);
+            border-radius: 6px; color: #fff; outline: none;
+        }
+        .form-group input:focus { border-color: var(--primary); }
+
+        /* --- 4. MODAL WINDOWS (AUTH SYSTEM) --- */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.85); backdrop-filter: blur(8px);
+            display: none; justify-content: center; align-items: center; z-index: 1000;
+        }
+        .modal-content {
+            background: var(--surface); width: 100%; max-width: 420px;
+            padding: 2.5rem; border-radius: 16px; border: 1px solid var(--surface-accent);
+            position: relative; box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+        .close-modal {
+            position: absolute; top: 15px; right: 20px; font-size: 1.5rem;
+            cursor: pointer; color: var(--text-muted);
+        }
+        .close-modal:hover { color: var(--secondary); }
+        .modal-content h2 { margin-bottom: 1.5rem; text-align: center; color: var(--primary); }
+    </style>
+</head>
+<body>
+
+    <!-- GLOBAL NAVBAR -->
+    <header>
+        <a class="logo" onclick="switchView('home')">J<span>BYTE</span></a>
+        <nav>
+            <a id="nav-home" class="active" onclick="switchView('home')">GUIDE / HOME</a>
+            <a id="nav-shop" onclick="switchView('shop')">COMPONENTS SHOP</a>
+            <a id="nav-cart" onclick="switchView('cart')">MY CART (<span id="cart-count">0</span>)</a>
+        </nav>
+        <div class="auth-actions" id="auth-zone">
+            <!-- Populated via JavaScript dynamically -->
+        </div>
+    </header>
+
+    <div class="container">
+        
+        <!-- ================= HOME / BUILD GUIDE VIEW ================= -->
+        <section id="view-home" class="view-section active-view">
+            <div class="hero-banner">
+                <h2>MASTER THE <span>RIG</span></h2>
+                <p>Learn how to select system parts or buy raw components ready to configure for maximum gaming frame rates.</p>
+                <button class="btn btn-primary" style="margin-top: 1.5rem;" onclick="switchView('shop')">Browse Live Inventory</button>
+            </div>
+
+            <h2 style="margin-bottom: 1.5rem;">PC Assembly Guide Matrix</h2>
+            <div class="guide-grid">
+                <div class="guide-card">
+                    <h3>1. The Processor Core (CPU)</h3>
+                    <ol>
+                        <li>Amplify multi-tasking and processing boundaries.</li>
+                        <li>Always map Intel LGA or AMD AM5 footprints correctly with selected motherboards.</li>
+                        <li>Apply thin layers of premium non-conductive thermal compounds.</li>
+                    </ol>
+                </div>
+                <div class="guide-card">
+                    <h3>2. Graphics Architecture (GPU)</h3>
+                    <ol>
+                        <li>The structural heart of targeted FPS thresholds.</li>
+                        <li>Ensure robust PCIe Gen 5 configurations are completely seated.</li>
+                        <li>Inspect dynamic structural clearances inside tight mini-ITX or mid-tower layouts.</li>
+                    </ol>
+                </div>
+                <div class="guide-card">
+                    <h3>3. Infrastructure (Power & Blocks)</h3>
+                    <ol>
+                        <li>Calculate system headroom; pick 80+ Gold or Titanium standards.</li>
+                        <li>High performance NVMe M.2 form factors reduce asset load barriers dramatically.</li>
+                    </ol>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= COMPONENTS SHOP VIEW ================= -->
+        <section id="view-shop" class="view-section">
+            <h2 style="margin-bottom: 1rem;">Live Hardware Inventory</h2>
+            
+            <div class="shop-controls">
+                <button class="filter-btn active" onclick="filterShop('all', this)">All Hardware</button>
+                <button class="filter-btn" onclick="filterShop('GPU', this)">Graphics Cards</button>
+                <button class="filter-btn" onclick="filterShop('CPU', this)">Processors</button>
+                <button class="filter-btn" onclick="filterShop('RAM', this)">Memory</button>
+                <button class="filter-btn" onclick="filterShop('STORAGE', this)">Storage</button>
+                <button class="filter-btn" onclick="filterShop('PSU', this)">Power Units</button>
+            </div>
+
+            <div class="products-grid" id="shop-items">
+                <!-- Injected via JS -->
+            </div>
+        </section>
+
+        <!-- ================= FUNCTIONAL CART VIEW ================= -->
+        <section id="view-cart" class="view-section">
+            <h2 style="margin-bottom: 2rem;">Your Hardware Configuration Base</h2>
+            <div class="cart-layout">
+                <div class="cart-items-container" id="cart-items-wrapper">
+                    <!-- Dynamic cart list items -->
+                </div>
+                <div class="summary-panel">
+                    <h3>Order Matrix</h3>
+                    <hr style="border-color: rgba(255,255,255,0.05); margin: 1rem 0;">
+                    <div class="summary-row"><span>Items Count:</span><span id="summary-qty">0</span></div>
+                    <div class="summary-row"><span>Estimated Tax (12% VAT):</span><span id="summary-tax">₱0.00</span></div>
+                    <div class="summary-row" style="font-size: 1.2rem; font-weight: bold; color: var(--primary);">
+                        <span>Total Cost:</span><span id="summary-total">₱0.00</span>
+                    </div>
+                    <button class="btn btn-primary" style="width: 100%; margin-top: 1rem;" onclick="openCheckoutView()">Propose Systems Checkout</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= SYSTEM CHECKOUT VIEW ================= -->
+        <section id="view-checkout" class="view-section">
+            <h2 style="margin-bottom: 2rem; text-align: center;">Secure Terminal Checkout</h2>
+            <div style="max-width: 600px; margin: 0 auto; background: var(--surface); padding: 2.5rem; border-radius: 12px; border: 1px solid var(--surface-accent);">
+                <form id="checkout-form" onsubmit="handleCheckoutSubmission(event)">
+                    <h3 style="color: var(--primary); margin-bottom: 1.5rem;">Billing & Deployment Information</h3>
+                    <div class="form-group">
+                        <label>Full Operational Name</label>
+                        <input type="text" required placeholder="Juan Dela Cruz">
+                    </div>
+                    <div class="form-group">
+                        <label>Delivery Endpoint Address</label>
+                        <input type="text" required placeholder="Metro Manila, Philippines">
+                    </div>
+                    <div class="form-group">
+                        <label>Preferred Payment Paradigm</label>
+                        <select style="width: 100%; padding: 0.8rem; background: var(--bg); color: white; border: 1px solid var(--surface-accent);">
+                            <option>Cash On Delivery (COD)</option>
+                            <option>GCash Digital Wallet</option>
+                            <option>Maya Terminal Transfer</option>
+                            <option>Credit Routing Protocol Matrix</option>
+                        </select>
+                    </div>
+                    <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+                        <button type="button" class="btn btn-outline" style="flex: 1;" onclick="switchView('cart')">Return to Storage</button>
+                        <button type="submit" class="btn btn-primary" style="flex: 2;">Finalize System Procurement</button>
+                    </div>
+                </form>
+            </div>
+        </section>
+    </div>
+
+    <!-- ================= AUTHENTICATION MODALS ================= -->
+    <!-- Login Modal overlay -->
+    <div class="modal-overlay" id="modal-login">
+        <div class="modal-content">
+            <span class="close-modal" onclick="toggleModal('modal-login', false)">&times;</span>
+            <h2>Terminal Authentication</h2>
+            <form onsubmit="executeAuthAction('login', event)">
+                <div class="form-group">
+                    <label>Secure Network Email</label>
+                    <input type="email" required placeholder="user@domain.ph">
+                </div>
+                <div class="form-group">
+                    <label>Access Keyphrase</label>
+                    <input type="password" required placeholder="••••••••">
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1rem;">Establish Link</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Signup Modal overlay -->
+    <div class="modal-overlay" id="modal-signup">
+        <div class="modal-content">
+            <span class="close-modal" onclick="toggleModal('modal-signup', false)">&times;</span>
+            <h2>Initialize Access Identity</h2>
+            <form onsubmit="executeAuthAction('signup', event)">
+                <div class="form-group">
+                    <label>Operator Alias Tag</label>
+                    <input type="text" required placeholder="CyberBuilderX">
+                </div>
+                <div class="form-group">
+                    <label>Registry Contact Email</label>
+                    <input type="email" required placeholder="operator@domain.ph">
+                </div>
+                <div class="form-group">
+                    <label>Establish Keyphrase</label>
+                    <input type="password" required placeholder="••••••••">
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1rem;">Generate Profile</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ================= DYNAMIC DATA & INTERACTIVE LOGIC ================= -->
+    <script>
+        // DATA MODEL: Live Store Inventory Components 
+        const HARDWARE_INVENTORY = [
+            { id: 1, type: "GPU", brand: "NVIDIA", model: "RTX 4090 Phantom Edition", price: 114500, specs: "24GB GDDR6X, Ada Lovelace Architecture, DLSS 3 Frame Gen Ready", perf: "900+ FPS in Valorant (1080p Low) / 165+ FPS in GTA V (4K Ultra-Max)" },
+            { id: 2, type: "GPU", brand: "AMD", model: "Radeon RX 7800 XT CyberFury", price: 34200, specs: "16GB GDDR6, High-Bandwidth Infinity Cache, RDNA 3 Tech", perf: "620 FPS in Valorant (1440p) / 140 FPS in GTA V (1440p Maxed Out)" },
+            { id: 3, type: "CPU", brand: "AMD", model: "Ryzen 7 7800X3D Gaming Processor", price: 24500, specs: "8 Cores, 16 Threads, Revolutionary 3D V-Cache Technology, Socket AM5", perf: "Maximum engine structural physics loading acceleration across complex engines." },
+            { id: 4, type: "CPU", brand: "Intel", model: "Core i9-14900K Supreme Core", price: 36800, specs: "24 Cores (8 P-Cores + 16 E-Cores), Intel Thermal Velocity Boost up to 6.0 GHz", perf: "Maintains absolute frame consistency during heavy backgrounds streaming load pipelines." },
+            { id: 5, type: "RAM", brand: "Corsair", model: "Dominator Titanium DDR5 32GB Kit", price: 11800, specs: "32GB (2x16GB), 6400MHz Frequency, CL32 ultra-low response latency structural configuration", perf: "Eliminates random 1% frame stutters in heavily populated custom sandbox environments." },
+            { id: 6, type: "STORAGE", brand: "Samsung", model: "990 PRO NVMe M.2 SSD 2TB", price: 10400, specs: "PCIe Gen4, Seq Read speeds up to 7450 MB/s, Integrated Tech Heatsink", perf: "Instant asset generation arrays. Spawns map nodes instantly within GTA V assets." },
+            { id: 7, type: "PSU", brand: "ASUS", model: "ROG Thor 1000W Platinum II", price: 18500, specs: "1000 Watt Tier, 80 Plus Platinum Certified, Lambda A++ Noise metrics, OLED Panel", perf: "Delivers clean isolated transient wave suppression for power-hungry extreme overclocks." }
+        ];
+
+        // SESSION STATES
+        let userSessionData = JSON.parse(localStorage.getItem('jbyte_user')) || null;
+        let operationalCartItems = JSON.parse(localStorage.getItem('jbyte_cart')) || [];
+
+        // ON-LOAD INITIALIZATION LOGIC
+        window.addEventListener('DOMContentLoaded', () => {
+            renderHardwareItems(HARDWARE_INVENTORY);
+            refreshAuthenticationDisplay();
+            updateCartCalculations();
+        });
+
+        // VIEW NAVIGATION CONTROLLER
+        function switchView(targetViewId) {
+            document.querySelectorAll('.view-section').forEach(view => view.classList.remove('active-view'));
+            document.querySelectorAll('nav a').forEach(link => link.classList.remove('active'));
+
+            const selectedView = document.getElementById(`view-${targetViewId}`);
+            if(selectedView) selectedView.classList.add('active-view');
+            
+            const activeNavbarLink = document.getElementById(`nav-${targetViewId}`);
+            if(activeNavbarLink) activeNavbarLink.classList.add('active');
+
+            if(targetViewId === 'cart') renderCartListing();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // PRODUCTS RENDER ENGINE
+        function renderHardwareItems(itemsArray) {
+            const gridWrapper = document.getElementById('shop-items');
+            gridWrapper.innerHTML = '';
+
+            itemsArray.forEach(item => {
+                const card = document.createElement('div');
+                card.className = 'product-card';
+                card.innerHTML = `
+                    <span class="product-tag">${item.type}</span>
+                    <div>
+                        <div style="font-size: 0.85rem; color: var(--primary); margin-bottom: 0.2rem; font-weight: bold;">${item.brand}</div>
+                        <div class="product-title">${item.model}</div>
+                        <div class="specs-list">${item.specs}</div>
+                        <div class="perf-badge">🚀 ${item.perf}</div>
+                    </div>
+                    <div class="price-row">
+                        <div class="price">₱${item.price.toLocaleString('en-PH', {minimumFractionDigits: 2})}</div>
+                        <button class="btn btn-primary" onclick="addHardwareToCart(${item.id})">Deploy To Rig</button>
+                    </div>
+                `;
+                gridWrapper.appendChild(card);
+            });
+        }
+
+        function filterShop(categoryFilter, element) {
+            document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+            element.classList.add('active');
+
+            if(categoryFilter === 'all') {
+                renderHardwareItems(HARDWARE_INVENTORY);
+            } else {
+                const filtered = HARDWARE_INVENTORY.filter(item => item.type === categoryFilter);
+                renderHardwareItems(filtered);
+            }
+        }
+
+        // CART TRANSACTION CONTROLLER
+        function addHardwareToCart(itemId) {
+            const catalogItem = HARDWARE_INVENTORY.find(i => i.id === itemId);
+            const internalCartMatch = operationalCartItems.find(i => i.id === itemId);
+
+            if(internalCartMatch) {
+                internalCartMatch.quantity += 1;
+            } else {
+                operationalCartItems.push({ ...catalogItem, quantity: 1 });
+            }
+            
+            saveAndSyncCartState();
+            alert(`${catalogItem.model} successfully deployed to system configuration cart!`);
+        }
+
+        function modifyCartQty(itemId, adjustmentAmount) {
+            const cartItem = operationalCartItems.find(i => i.id === itemId);
+            if(!cartItem) return;
+
+            cartItem.quantity += adjustmentAmount;
+            if(cartItem.quantity <= 0) {
+                operationalCartItems = operationalCartItems.filter(i => i.id !== itemId);
+            }
+            saveAndSyncCartState();
+            renderCartListing();
+        }
+
+        function saveAndSyncCartState() {
+            localStorage.setItem('jbyte_cart', JSON.stringify(operationalCartItems));
+            updateCartCalculations();
+        }
+
+        function updateCartCalculations() {
+            const totalCount = operationalCartItems.reduce((acc, curr) => acc + curr.quantity, 0);
+            document.getElementById('cart-count').innerText = totalCount;
+            document.getElementById('summary-qty').innerText = totalCount;
+
+            const netTotal = operationalCartItems.reduce((acc, curr) => acc + (curr.price * curr.quantity), 0);
+            const calculatedTax = netTotal * 0.12; 
+
+            document.getElementById('summary-tax').innerText = `₱${calculatedTax.toLocaleString('en-PH', {minimumFractionDigits:2})}`;
+            document.getElementById('summary-total').innerText = `₱${netTotal.toLocaleString('en-PH', {minimumFractionDigits:2})}`;
+        }
+
+        function renderCartListing() {
+            const container = document.getElementById('cart-items-wrapper');
+            if(operationalCartItems.length === 0) {
+                container.innerHTML = `<div style="text-align:center; padding: 3rem; color: var(--text-muted);">System Cart Empty. No hardware allocations mapped yet.</div>`;
+                return;
+            }
+
+            container.innerHTML = '';
+            operationalCartItems.forEach(item => {
+                const row = document.createElement('div');
+                row.className = 'cart-item';
+                row.innerHTML = `
+                    <div style="max-width: 60%;">
+                        <div style="font-weight: bold; color:#fff;">${item.model}</div>
+                        <div style="font-size:0.8rem; color: var(--primary);">₱${item.price.toLocaleString('en-PH')} per component</div>
+                    </div>
+                    <div style="display:flex; align-items:center; gap: 1rem;">
+                        <button class="btn btn-outline" style="padding: 0.2rem 0.6rem;" onclick="modifyCartQty(${item.id}, -1)">-</button>
+                        <span style="font-weight: bold; font-family: monospace;">${item.quantity}</span>
+                        <button class="btn btn-outline" style="padding: 0.2rem 0.6rem;" onclick="modifyCartQty(${item.id}, 1)">+</button>
+                        <span style="font-weight: bold; min-width: 90px; text-align: right;">₱${(item.price * item.quantity).toLocaleString('en-PH')}</span>
+                    </div>
+                `;
+                container.appendChild(row);
+            });
+        }
+
+        function openCheckoutView() {
+            if(operationalCartItems.length === 0) {
+                alert('Procurement canceled. Please populate hardware variables before checking out.');
+                return;
+            }
+            if(!userSessionData) {
+                alert('Operational restriction: Authentication token required to instantiate secure deployment pipeline. Please login.');
+                toggleModal('modal-login', true);
+                return;
+            }
+            switchView('checkout');
+        }
+
+        function handleCheckoutSubmission(e) {
+            e.preventDefault();
+            alert('System Request Accepted! Packing arrays and establishing courier distribution. Check your simulated communications network soon.');
+            operationalCartItems = [];
+            saveAndSyncCartState();
+            switchView('home');
+        }
+
+        // AUTHENTICATION INTERACTIVE LOGIC
+        function toggleModal(modalId, forcedState) {
+            document.getElementById(modalId).style.display = forcedState ? 'flex' : 'none';
+        }
+
+        function executeAuthAction(mode, event) {
+            event.preventDefault();
+            if(mode === 'login') {
+                userSessionData = { activeAlias: "EliteOperator01", token: "SYS-771" };
+            } else if(mode === 'signup') {
+                userSessionData = { activeAlias: "NewCustomBuilder", token: "SYS-202" };
+            }
+            localStorage.setItem('jbyte_user', JSON.stringify(userSessionData));
+            toggleModal('modal-login', false);
+            toggleModal('modal-signup', false);
+            refreshAuthenticationDisplay();
+            alert('Security terminal synchronization complete. Operational profile logged in.');
+        }
+
+        function processLogoutAction() {
+            userSessionData = null;
+            localStorage.removeItem('jbyte_user');
+            refreshAuthenticationDisplay();
+            switchView('home');
+            alert('Terminal authorization broken. Safely disconnected from secure JByte assets.');
+        }
+
+        function refreshAuthenticationDisplay() {
+            const authZone = document.getElementById('auth-zone');
+            if(userSessionData) {
+                authZone.innerHTML = `
+                    <span style="font-size: 0.85rem; color:#fff; border-right: 1px solid var(--surface-accent); padding-right:1rem;">⚡ CODE: <strong>${userSessionData.activeAlias}</strong></span>
+                    <button class="btn btn-outline" onclick="processLogoutAction()">Disconnect Terminal</button>
+                `;
+            } else {
+                authZone.innerHTML = `
+                    <button class="btn btn-outline" onclick="toggleModal('modal-login', true)">Link Identity</button>
+                    <button class="btn btn-primary" onclick="toggleModal('modal-signup', true)">Register Rig</button>
+                `;
+            }
+        }
+    </script>
+</body>
+</html>
